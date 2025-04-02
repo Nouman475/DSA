@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DSA Algorithms Visualizer</title>
+    <style>
+      :root {
+        --primary: #3498db;
+        --secondary: #2c3e50;
+        --success: #2ecc71;
+        --danger: #e74c3c;
+        --warning: #f39c12;
+        --light: #ecf0f1;
+        --dark: #34495e;
+        --bg: #f8f9fa;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      body {
+        background-color: var(--bg);
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      header {
+        background-color: var(--secondary);
+        color: white;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        text-align: center;
+      }
+
+      h1 {
+        margin-bottom: 10px;
+      }
+
+      .input-section {
+        background-color: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        margin-bottom: 20px;
+      }
+
+      .input-group {
+        margin-bottom: 15px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: var(--secondary);
+      }
+
+      input,
+      select,
+      button {
+        padding: 10px;
+        border-radius: 4px;
+        border: 1px solid #ddd;
+        width: 100%;
+        font-size: 16px;
+      }
+
+      button {
+        background-color: var(--primary);
+        color: white;
+        border: none;
+        cursor: pointer;
+        transition: background-color 0.3s;
+        font-weight: 600;
+        margin-top: 10px;
+      }
+
+      button:hover {
+        background-color: #2980b9;
+      }
+
+      .output-section {
+        background-color: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      .results {
+        margin-top: 20px;
+        padding: 15px;
+        border-radius: 4px;
+        background-color: var(--light);
+        min-height: 100px;
+      }
+
+      .array-display {
+        margin: 20px 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .array-item {
+        background-color: var(--primary);
+        color: white;
+        padding: 10px 15px;
+        border-radius: 4px;
+        font-weight: 600;
+        text-align: center;
+        min-width: 50px;
+      }
+
+      .highlighted {
+        background-color: var(--success);
+        transform: scale(1.1);
+        transition: all 0.3s;
+      }
+
+      .not-found {
+        background-color: var(--danger);
+      }
+
+      .log-container {
+        margin-top: 20px;
+        border: 1px solid #ddd;
+        padding: 15px;
+        border-radius: 4px;
+        max-height: 200px;
+        overflow-y: auto;
+        background-color: #f5f5f5;
+      }
+
+      .log-item {
+        margin-bottom: 5px;
+        padding: 5px;
+        border-bottom: 1px solid #eee;
+      }
+
+      .success {
+        color: var(--success);
+      }
+
+      .error {
+        color: var(--danger);
+      }
+
+      .info {
+        color: var(--primary);
+      }
+
+      .flex-container {
+        display: flex;
+        gap: 20px;
+      }
+
+      .flex-item {
+        flex: 1;
+      }
+
+      @media (max-width: 768px) {
+        .flex-container {
+          flex-direction: column;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>DSA Algorithms Visualizer</h1>
+        <p>Enter array elements and choose an algorithm to visualize</p>
+      </header>
+
+      <div class="flex-container">
+        <div class="flex-item">
+          <div class="input-section">
+            <h2>Input Data</h2>
+            <div class="input-group">
+              <label for="array-input"
+                >Enter array elements (comma separated)</label
+              >
+              <input
+                type="text"
+                id="array-input"
+                placeholder="e.g., 2, 4, 1, 5, 7, 3"
+                value="2, 4, 1, 5, 7, 3"
+              />
+            </div>
+
+            <div class="input-group">
+              <label for="search-value"
+                >Search Value (for search algorithms)</label
+              >
+              <input
+                type="text"
+                id="search-value"
+                placeholder="Enter a value to search"
+              />
+            </div>
+
+            <div class="input-group">
+              <label for="algorithm-select">Select Algorithm</label>
+              <select id="algorithm-select">
+                <option value="linearSearch">Linear Search</option>
+                <option value="binarySearch">Binary Search</option>
+                <option value="bubbleSort">Bubble Sort</option>
+                <option value="selectionSort">Selection Sort</option>
+                <option value="insertionSort">Insertion Sort</option>
+                <option value="mergeSort">Merge Sort</option>
+              </select>
+            </div>
+
+            <button id="run-btn">Run Algorithm</button>
+          </div>
+        </div>
+
+        <div class="flex-item">
+          <div class="output-section">
+            <h2>Visualization & Results</h2>
+
+            <div>
+              <h3>Input Array</h3>
+              <div id="input-array" class="array-display"></div>
+            </div>
+
+            <div>
+              <h3>Output</h3>
+              <div id="output-array" class="array-display"></div>
+            </div>
+
+            <div class="results" id="results">
+              <p>Results will appear here...</p>
+            </div>
+
+            <div class="log-container" id="log-container">
+              <div class="log-item info">
+                Console output will appear here...
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // DSA ALGORITHMS
+      const binarySearch = (arr, item) => {
+        let low = 0;
+        let high = arr.length - 1;
+        let mid;
+        let loc = -1;
+
+        // Need to sort array first for binary search
+        arr = [...arr].sort((a, b) => a - b);
+
+        addToLog("Performing binary search on sorted array: " + arr.join(", "));
+
+        while (low <= high) {
+          mid = Math.floor((low + high) / 2);
+          addToLog(`Checking mid element at index ${mid}: ${arr[mid]}`);
+
+          if (arr[mid] === item) {
+            loc = mid;
+            addToLog(`Item found at index ${loc}`, "success");
+            return { result: loc, sortedArray: arr };
+          } else if (item > arr[mid]) {
+            addToLog(`${item} > ${arr[mid]}, searching right half`);
+            low = mid + 1;
+          } else {
+            addToLog(`${item} < ${arr[mid]}, searching left half`);
+            high = mid - 1;
+          }
+        }
+
+        addToLog("Data not found", "error");
+        return { result: loc, sortedArray: arr };
+      };
+
+      const linearSearch = (arr, item) => {
+        const length = arr.length;
+        let foundIdx = -1;
+
+        addToLog(`Performing linear search for value: ${item}`);
+
+        for (let i = 0; i <= length - 1; i++) {
+          addToLog(`Checking index ${i}: ${arr[i]}`);
+          if (arr[i] == item) {
+            foundIdx = i;
+            addToLog(`Found ${item} at index ${i}`, "success");
+            break;
+          }
+        }
+
+        if (foundIdx >= 0) {
+          addToLog(
+            `Item ${item} found at index ${foundIdx} (position ${
+              foundIdx + 1
+            })`,
+            "success"
+          );
+        } else {
+          addToLog("Item not found", "error");
+        }
+
+        return { result: foundIdx, steps: [] };
+      };
+
+      const mergeSort = (arr) => {
+        addToLog("Starting merge sort");
+
+        // Clone the array to avoid modifying the original
+        const result = mergeSortImpl([...arr]);
+
+        addToLog(`Merge sort complete: ${result.join(", ")}`, "success");
+        return result;
+      };
+
+      const mergeSortImpl = (arr) => {
+        if (arr.length < 2) {
+          return arr;
+        }
+
+        const mid = Math.floor(arr.length / 2);
+        const left = arr.slice(0, mid);
+        const right = arr.slice(mid);
+
+        addToLog(`Split: [${left.join(", ")}] and [${right.join(", ")}]`);
+
+        return merge(mergeSortImpl(left), mergeSortImpl(right));
+      };
+
+      const merge = (left, right) => {
+        addToLog(`Merging: [${left.join(", ")}] and [${right.join(", ")}]`);
+
+        const sortedArray = [];
+        while (left.length && right.length) {
+          if (left[0] < right[0]) {
+            sortedArray.push(left.shift());
+          } else {
+            sortedArray.push(right.shift());
+          }
+        }
+
+        const result = [...sortedArray, ...left, ...right];
+        addToLog(`Merged result: [${result.join(", ")}]`);
+
+        return result;
+      };
+
+      const bubbleSort = (arr) => {
+        addToLog("Starting bubble sort");
+
+        // Clone the array to avoid modifying the original
+        const result = [...arr];
+        const length = result.length;
+        const steps = [];
+
+        for (let i = 0; i < length - 1; i++) {
+          addToLog(`Pass ${i + 1}`);
+          let swapped = false;
+
+          for (let j = 0; j < length - i - 1; j++) {
+            addToLog(`Comparing ${result[j]} and ${result[j + 1]}`);
+
+            if (result[j] > result[j + 1]) {
+              addToLog(`Swapping ${result[j]} and ${result[j + 1]}`);
+              let temp = result[j];
+              result[j] = result[j + 1];
+              result[j + 1] = temp;
+              swapped = true;
+              steps.push([...result]);
+            }
+          }
+
+          // If no swapping occurred in a pass, array is sorted
+          if (!swapped) {
+            addToLog("Array is already sorted, exiting early", "success");
+            break;
+          }
+        }
+
+        addToLog(`Bubble sort complete: ${result.join(", ")}`, "success");
+        return result;
+      };
+
+      const selectionSort = (arr) => {
+        addToLog("Starting selection sort");
+
+        // Clone the array to avoid modifying the original
+        const result = [...arr];
+        const length = result.length;
+
+        for (let i = 0; i < length; i++) {
+          let minIndex = i;
+          addToLog(
+            `Pass ${i + 1}: Finding minimum element from index ${i} to ${
+              length - 1
+            }`
+          );
+
+          for (let j = i + 1; j < length; j++) {
+            if (result[j] < result[minIndex]) {
+              minIndex = j;
+            }
+          }
+
+          if (minIndex != i) {
+            addToLog(`Swapping ${result[i]} with ${result[minIndex]}`);
+            let temp = result[i];
+            result[i] = result[minIndex];
+            result[minIndex] = temp;
+          } else {
+            addToLog(
+              `Minimum element ${result[i]} already at correct position`
+            );
+          }
+        }
+
+        addToLog(`Selection sort complete: ${result.join(", ")}`, "success");
+        return result;
+      };
+
+      const insertionSort = (arr) => {
+        addToLog("Starting insertion sort");
+
+        // Clone the array to avoid modifying the original
+        const result = [...arr];
+        const length = result.length;
+
+        for (let i = 1; i < length; i++) {
+          let key = result[i];
+          let j = i - 1;
+
+          addToLog(`Pass ${i}: Inserting ${key} into sorted position`);
+
+          while (j >= 0 && result[j] > key) {
+            addToLog(`Moving ${result[j]} to position ${j + 1}`);
+            result[j + 1] = result[j];
+            j = j - 1;
+          }
+
+          result[j + 1] = key;
+          addToLog(`Inserted ${key} at position ${j + 1}`);
+        }
+
+        addToLog(`Insertion sort complete: ${result.join(", ")}`, "success");
+        return result;
+      };
+
+      // UI Functions
+      function addToLog(message, type = "info") {
+        const logContainer = document.getElementById("log-container");
+        const logItem = document.createElement("div");
+        logItem.className = `log-item ${type}`;
+        logItem.textContent = message;
+        logContainer.appendChild(logItem);
+
+        // Auto-scroll to bottom
+        logContainer.scrollTop = logContainer.scrollHeight;
+      }
+
+      function displayArray(arrayData, containerId, highlightIndex = -1) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = "";
+
+        arrayData.forEach((item, index) => {
+          const div = document.createElement("div");
+          div.className = "array-item";
+          div.textContent = item;
+
+          if (index === highlightIndex) {
+            div.classList.add("highlighted");
+          } else if (
+            highlightIndex === -2 &&
+            containerId === "output-array" &&
+            item === parseInt(document.getElementById("search-value").value)
+          ) {
+            div.classList.add("not-found");
+          }
+
+          container.appendChild(div);
+        });
+      }
+
+      // Event Listeners
+      document.addEventListener("DOMContentLoaded", function () {
+        const arrayInput = document.getElementById("array-input");
+        const searchValue = document.getElementById("search-value");
+        const algorithmSelect = document.getElementById("algorithm-select");
+        const runBtn = document.getElementById("run-btn");
+        const resultsContainer = document.getElementById("results");
+        const logContainer = document.getElementById("log-container");
+
+        // Display initial array
+        updateInputArray();
+
+        // Update input array when changed
+        arrayInput.addEventListener("input", updateInputArray);
+
+        function updateInputArray() {
+          try {
+            const arr = parseArrayInput(arrayInput.value);
+            displayArray(arr, "input-array");
+          } catch (e) {
+            addToLog("Invalid array input", "error");
+          }
+        }
+
+        runBtn.addEventListener("click", function () {
+          // Clear previous results
+          logContainer.innerHTML = "";
+          resultsContainer.innerHTML = "";
+
+          try {
+            const inputArray = parseArrayInput(arrayInput.value);
+            displayArray(inputArray, "input-array");
+
+            const selectedAlgorithm = algorithmSelect.value;
+            const searchVal =
+              searchValue.value.trim() !== ""
+                ? parseInt(searchValue.value)
+                : null;
+
+            addToLog(
+              `Running ${selectedAlgorithm} on array: [${inputArray.join(
+                ", "
+              )}]`
+            );
+
+            let result, outputArray, highlightIndex;
+
+            switch (selectedAlgorithm) {
+              case "linearSearch":
+                if (searchVal === null) {
+                  addToLog("Please enter a search value", "error");
+                  return;
+                }
+                result = linearSearch(inputArray, searchVal);
+                outputArray = [...inputArray];
+                highlightIndex = result.result;
+
+                if (highlightIndex >= 0) {
+                  resultsContainer.innerHTML = `<p class="success">Found ${searchVal} at index ${highlightIndex} (position ${
+                    highlightIndex + 1
+                  })</p>`;
+                } else {
+                  resultsContainer.innerHTML = `<p class="error">Value ${searchVal} not found in the array</p>`;
+                  highlightIndex = -2; // Special case for not found
+                }
+                break;
+
+              case "binarySearch":
+                if (searchVal === null) {
+                  addToLog("Please enter a search value", "error");
+                  return;
+                }
+
+                const bsResult = binarySearch(inputArray, searchVal);
+                outputArray = bsResult.sortedArray;
+                highlightIndex = bsResult.result;
+
+                if (highlightIndex >= 0) {
+                  resultsContainer.innerHTML = `
+                                    <p class="success">Found ${searchVal} at index ${highlightIndex} in the sorted array</p>
+                                    <p class="info">Note: Binary search requires a sorted array, so the input was sorted first</p>
+                                `;
+                } else {
+                  resultsContainer.innerHTML = `
+                                    <p class="error">Value ${searchVal} not found in the array</p>
+                                    <p class="info">Note: Binary search requires a sorted array, so the input was sorted first</p>
+                                `;
+                  highlightIndex = -2; // Special case for not found
+                }
+                break;
+
+              case "bubbleSort":
+                outputArray = bubbleSort(inputArray);
+                resultsContainer.innerHTML = `<p class="success">Array sorted using Bubble Sort</p>`;
+                break;
+
+              case "selectionSort":
+                outputArray = selectionSort(inputArray);
+                resultsContainer.innerHTML = `<p class="success">Array sorted using Selection Sort</p>`;
+                break;
+
+              case "insertionSort":
+                outputArray = insertionSort(inputArray);
+                resultsContainer.innerHTML = `<p class="success">Array sorted using Insertion Sort</p>`;
+                break;
+
+              case "mergeSort":
+                outputArray = mergeSort(inputArray);
+                resultsContainer.innerHTML = `<p class="success">Array sorted using Merge Sort</p>`;
+                break;
+
+              default:
+                addToLog("Please select an algorithm", "error");
+                return;
+            }
+
+            displayArray(outputArray, "output-array", highlightIndex);
+          } catch (error) {
+            addToLog(`Error: ${error.message}`, "error");
+            resultsContainer.innerHTML = `<p class="error">An error occurred: ${error.message}</p>`;
+          }
+        });
+
+        // Helper function to parse array input
+        function parseArrayInput(input) {
+          try {
+            // Remove all whitespace and split by comma
+            const cleanInput = input.replace(/\s/g, "");
+            return cleanInput.split(",").map((item) => {
+              const num = parseInt(item);
+              if (isNaN(num)) {
+                throw new Error(`Invalid input: '${item}' is not a number`);
+              }
+              return num;
+            });
+          } catch (e) {
+            throw new Error(
+              "Invalid array input. Please enter comma-separated numbers."
+            );
+          }
+        }
+      });
+    </script>
+  </body>
+</html>
